@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vonare — Aligned by Design</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f0ebe3;
+        --ink: #0d0b09;
+        --gold: #b89a6a;
+        --gold-light: #d4b896;
+        --muted: #6b6359;
+        --line: rgba(184, 154, 106, 0.18);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--ink);
+        color: var(--cream);
+        font-family: "Cormorant Garamond", Georgia, serif;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 1000;
+        opacity: 0.4;
+      }
+
+      .cursor {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        background: var(--gold);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s;
+      }
+      .cursor-ring {
+        position: fixed;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(184, 154, 106, 0.4);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s;
+      }
+
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 2rem 4rem;
+      }
+      .nav-logo {
+        font-size: 1rem;
+        font-weight: 300;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        opacity: 0;
+        animation: fadeIn 1s ease 0.5s forwards;
+      }
+      .nav-tag {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0;
+        animation: fadeIn 1s ease 0.7s forwards;
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 4rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 50% 70% at 75% 40%,
+            rgba(184, 154, 106, 0.05) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 30% 50% at 15% 60%,
+            rgba(184, 154, 106, 0.03) 0%,
+            transparent 70%
+          );
+      }
+      .particles {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .particle {
+        position: absolute;
+        background: var(--gold);
+        border-radius: 50%;
+        animation: floatUp linear infinite;
+        opacity: 0;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(100vh);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.35;
+        }
+        90% {
+          opacity: 0.35;
+        }
+        100% {
+          transform: translateY(-5vh);
+          opacity: 0;
+        }
+      }
+
+      .hero-eyebrow {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 2.5rem;
+        opacity: 0;
+        animation: slideUp 1s ease 0.4s forwards;
+      }
+      .hero-title {
+        font-size: clamp(4.5rem, 11vw, 10.5rem);
+        font-weight: 300;
+        line-height: 0.92;
+        letter-spacing: -0.025em;
+        max-width: 75%;
+        opacity: 0;
+        animation: slideUp 1.2s ease 0.6s forwards;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+
+      .hero-body {
+        margin-top: 3.5rem;
+        font-size: 1.25rem;
+        font-weight: 300;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 480px;
+        opacity: 0;
+        animation: slideUp 1s ease 1s forwards;
+      }
+
+      .hero-scroll {
+        position: absolute;
+        bottom: 3rem;
+        left: 4rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        opacity: 0;
+        animation: fadeIn 1s ease 1.8s forwards;
+      }
+      .scroll-line {
+        width: 50px;
+        height: 1px;
+        background: var(--gold);
+        transform-origin: left;
+        animation: expandLine 1s ease 2s both;
+      }
+      .scroll-text {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      section {
+        padding: 10rem 4rem;
+        position: relative;
+      }
+
+      .section-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      .section-label::after {
+        content: "";
+        width: 36px;
+        height: 1px;
+        background: var(--gold);
+        opacity: 0.35;
+      }
+
+      /* PROBLEM */
+      .problem {
+        border-top: 1px solid var(--line);
+      }
+
+      .problem-intro {
+        font-size: clamp(1.8rem, 3.5vw, 3rem);
+        font-weight: 300;
+        line-height: 1.4;
+        max-width: 820px;
+        letter-spacing: -0.01em;
+        margin-bottom: 6rem;
+      }
+      .problem-intro em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+
+      .problem-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--line);
+      }
+      .problem-card {
+        background: var(--ink);
+        padding: 3.5rem;
+      }
+
+      .problem-card-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+      }
+      .problem-card-label.bad {
+        color: #8b4a4a;
+      }
+      .problem-card-label.good {
+        color: var(--gold);
+      }
+
+      .problem-card h3 {
+        font-size: 1.6rem;
+        font-weight: 300;
+        margin-bottom: 1.2rem;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .problem-card p {
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.75;
+        font-weight: 300;
+      }
+
+      /* PILLARS */
+      .pillars {
+        border-top: 1px solid var(--line);
+      }
+
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .pillar {
+        padding: 4rem 3.5rem;
+        border-right: 1px solid var(--line);
+        transition: background 0.4s;
+        cursor: none;
+      }
+      .pillar:last-child {
+        border-right: none;
+      }
+      .pillar:hover {
+        background: rgba(184, 154, 106, 0.04);
+      }
+
+      .pillar-num {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        margin-bottom: 3rem;
+        opacity: 0.7;
+      }
+      .pillar h3 {
+        font-size: 2rem;
+        font-weight: 300;
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .pillar h3 em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+      .pillar p {
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.75;
+        font-weight: 300;
+      }
+
+      /* MECHANIC */
+      .mechanic {
+        border-top: 1px solid var(--line);
+      }
+
+      .mechanic-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8rem;
+        align-items: start;
+      }
+      .mechanic-title {
+        font-size: clamp(2.5rem, 4.5vw, 4rem);
+        font-weight: 300;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        position: sticky;
+        top: 6rem;
+      }
+      .mechanic-title em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+
+      .mechanic-steps {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mstep {
+        padding: 2.8rem 0;
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 2.5rem 1fr;
+        gap: 2rem;
+      }
+      .mstep:first-child {
+        border-top: 1px solid var(--line);
+      }
+
+      .mstep-num {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        padding-top: 0.3rem;
+        letter-spacing: 0.1em;
+      }
+      .mstep h3 {
+        font-size: 1.3rem;
+        font-weight: 400;
+        margin-bottom: 0.8rem;
+        letter-spacing: -0.01em;
+      }
+      .mstep p {
+        font-size: 0.95rem;
+        color: var(--muted);
+        line-height: 1.75;
+        font-weight: 300;
+      }
+
+      /* ROADMAP */
+      .roadmap {
+        border-top: 1px solid var(--line);
+      }
+      .roadmap-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6rem;
+        align-items: start;
+      }
+      .roadmap-text {
+        font-size: clamp(1.6rem, 3vw, 2.4rem);
+        font-weight: 300;
+        line-height: 1.45;
+        letter-spacing: -0.01em;
+      }
+      .roadmap-text em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+      .roadmap-detail {
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.75;
+        font-weight: 300;
+        margin-top: 2rem;
+      }
+
+      /* MANIFESTO */
+      .manifesto {
+        border-top: 1px solid var(--line);
+        text-align: center;
+        padding: 14rem 4rem;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          rgba(184, 154, 106, 0.025),
+          transparent
+        );
+      }
+      .manifesto-quote {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 300;
+        line-height: 1.45;
+        max-width: 860px;
+        margin: 0 auto;
+        letter-spacing: -0.015em;
+      }
+      .manifesto-quote em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+      .manifesto-attr {
+        margin-top: 3rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--muted);
+        opacity: 0.6;
+      }
+
+      /* FOOTER */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 3rem 4rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .footer-logo {
+        font-size: 1rem;
+        font-weight: 300;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .footer-right {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        opacity: 0.45;
+        letter-spacing: 0.1em;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(28px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes expandLine {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.9s ease,
+          transform 0.9s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          padding: 1.5rem 2rem;
+        }
+        .nav-tag {
+          display: none;
+        }
+        .hero,
+        section {
+          padding-left: 2rem;
+          padding-right: 2rem;
+        }
+        .hero-title {
+          font-size: 3.8rem;
+          max-width: 100%;
+        }
+        .problem-grid {
+          grid-template-columns: 1fr;
+        }
+        .pillars-grid {
+          grid-template-columns: 1fr;
+        }
+        .pillar {
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+        }
+        .mechanic-layout {
+          grid-template-columns: 1fr;
+          gap: 4rem;
+        }
+        .mechanic-title {
+          position: static;
+        }
+        .roadmap-layout {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+        footer {
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <nav>
+      <div class="nav-logo">Vonare</div>
+      <div class="nav-tag">Open Protocol · Non-Profit</div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="particles" id="particles"></div>
+
+      <p class="hero-eyebrow">A non-profit protocol for human connection</p>
+
+      <h1 class="hero-title">
+        Aligned<br />
+        <em>by design.</em>
+      </h1>
+
+      <p class="hero-body">
+        You deserve a dating platform that actually wants you to find someone.
+        Not one that profits when you don't. Vonare is built to get out of
+        your way — so real connection can happen.
+      </p>
+
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span class="scroll-text">Read on</span>
+      </div>
+    </section>
+
+    <section class="problem">
+      <div class="section-label">The Problem</div>
+      <p class="problem-intro reveal">
+        You swipe, you match, you text — and nothing goes anywhere. It's not
+        you. Every major dating app has a
+        <em>financial incentive to keep you single.</em> Your loneliness is
+        their business model.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card reveal">
+          <div class="problem-card-label bad">Closed Platforms</div>
+          <h3>Profit from the search</h3>
+          <p>
+            A hidden algorithm decides who you see. Pricing changes based on how
+            desperate you seem. The longer you stay single, the more you pay.
+            The app has no reason to want you to find someone.
+          </p>
+        </div>
+        <div class="problem-card reveal">
+          <div class="problem-card-label good">Vonare</div>
+          <h3>Built to help you leave</h3>
+          <p>
+            Vonare is a non-profit. We have no shareholders, no growth targets,
+            and no reason to keep you swiping. We succeed when you find someone
+            and never open the app again.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pillars">
+      <div class="section-label">How We're Different</div>
+      <div class="pillars-grid">
+        <div class="pillar reveal">
+          <div class="pillar-num">01</div>
+          <h3>Honest<br /><em>Costs</em></h3>
+          <p>
+            You know exactly what you pay, always. No dynamic pricing that
+            spikes when you seem lonely. No hidden boosts or premium unlocks.
+            Every fee is public and the same for everyone.
+          </p>
+        </div>
+        <div class="pillar reveal">
+          <div class="pillar-num">02</div>
+          <h3>Real<br /><em>Curation</em></h3>
+          <p>
+            No black-box algorithm deciding who you see. On Vonare, real people
+            curate introductions — matchmakers who earn their reputation through
+            quality, not engagement tricks.
+          </p>
+        </div>
+        <div class="pillar reveal">
+          <div class="pillar-num">03</div>
+          <h3>No Hidden<br /><em>Agenda</em></h3>
+          <p>
+            Vonare is a non-profit. No shareholders, no ad revenue, no reason
+            to keep you single. The only measure of success is whether you
+            found what you were looking for.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mechanic">
+      <div class="section-label">How It Works</div>
+      <div class="mechanic-layout">
+        <div class="mechanic-title reveal">
+          Simple<br />enough<br />to trust.<br /><br />
+          <em>Open<br />enough<br />to verify.</em>
+        </div>
+        <div class="mechanic-steps">
+          <div class="mstep reveal">
+            <span class="mstep-num">01</span>
+            <div>
+              <h3>Matchmakers curate introductions</h3>
+              <p>
+                Real people — not algorithms — select who to introduce you to.
+                Anyone can become a matchmaker. Their reputation is public and
+                earned through quality.
+              </p>
+            </div>
+          </div>
+          <div class="mstep reveal">
+            <span class="mstep-num">02</span>
+            <div>
+              <h3>You express interest with intent</h3>
+              <p>
+                A small, transparent fee accompanies every expression of
+                interest. No more empty swipes. When someone reaches out, you
+                know they mean it.
+              </p>
+            </div>
+          </div>
+          <div class="mstep reveal">
+            <span class="mstep-num">03</span>
+            <div>
+              <h3>Good matchmakers are rewarded</h3>
+              <p>
+                When an introduction leads to real interest, the matchmaker
+                earns a share. Great curation thrives. Low-effort matching
+                fades away naturally.
+              </p>
+            </div>
+          </div>
+          <div class="mstep reveal">
+            <span class="mstep-num">04</span>
+            <div>
+              <h3>Everything is transparent</h3>
+              <p>
+                Every fee and every payment is publicly verifiable on-chain.
+                Vonare can't behave differently behind closed doors — the
+                rules are the same for everyone, always.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="roadmap">
+      <div class="section-label">What's Next</div>
+      <div class="roadmap-layout">
+        <div class="roadmap-text reveal">
+          Soon, even expressing interest will be
+          <em>completely private.</em>
+        </div>
+        <div class="reveal">
+          <p class="roadmap-detail">
+            Version 2 of Vonare will use zero-knowledge proofs so that no one
+            — not even the protocol — can link your activity to your identity.
+            You'll be able to express interest, match, and connect without
+            leaving a trace.
+          </p>
+          <p class="roadmap-detail">
+            Your dating life is yours. We're building the technology to make
+            sure it stays that way.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="manifesto">
+      <p class="manifesto-quote reveal">
+        "The platform that wants you to leave<br />is the only platform
+        <em>you can trust.</em>"
+      </p>
+      <p class="manifesto-attr reveal">— The Vonare Principle</p>
+    </section>
+
+    <footer>
+      <div class="footer-logo">Vonare</div>
+      <div class="footer-right">vonare.org · Non-Profit Protocol</div>
+    </footer>
+
+    <script>
+      const cursor = document.getElementById("cursor");
+      const ring = document.getElementById("cursorRing");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
+
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.style.left = mx + "px";
+        cursor.style.top = my + "px";
+      });
+
+      (function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(animRing);
+      })();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              observer.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => observer.observe(el));
+
+      const pc = document.getElementById("particles");
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const size = Math.random() > 0.7 ? 2 : 1;
+        p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 14}s;animation-delay:${Math.random() * 12}s`;
+        pc.appendChild(p);
+      }
+    </script>
+  </body>
+</html>

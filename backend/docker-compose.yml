@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: vonare
+      POSTGRES_PASSWORD: vonare
+      POSTGRES_DB: vonare
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  chain:
+    image: ghcr.io/foundry-rs/foundry:latest
+    restart: unless-stopped
+    ports:
+      - "8545:8545"
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "84532", "--block-time", "2"]
+
+volumes:
+  pgdata:

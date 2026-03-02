@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  address                 String @id
+  displayName             String
+  age                     Int
+  bio                     String
+  photoUrl                String
+  encryptedPrivateProfile String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EncryptionKeys {
+  address          String  @id
+  commsPublicKey   String?
+  profilePublicKey String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model KeyPackage {
+  id                       String   @id @default(uuid())
+  from                     String
+  to                       String
+  encryptedProfilePrivateKey String
+
+  createdAt DateTime @default(now())
+
+  @@index([to])
+}
+
+model Matcher {
+  address     String @id
+  displayName String
+  bio         String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
